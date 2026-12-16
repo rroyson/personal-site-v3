@@ -1,67 +1,82 @@
 import Image from 'next/image'
 import type { Project as ProjectData } from '@/data/projects'
+import { skillGroups, type LayerId } from '@/data/skills'
 
-/** One project card: a real capture of the work over its text. The featured one spans the grid. */
-export function Project({ project }: { project: ProjectData }) {
-  const { featured } = project
+/** The stack in miniature, with one layer lit. */
+function LayerMark({ id }: { id: LayerId }) {
+  return (
+    <svg aria-hidden='true' viewBox='0 0 28 27' className='h-[27px] w-7 shrink-0 text-mute'>
+      {skillGroups
+        .map((g, i) => (
+          <path
+            key={g.id}
+            d={`M14 ${1 + i * 5}L27 ${6 + i * 5}L14 ${11 + i * 5}L1 ${6 + i * 5}Z`}
+            fill={g.id === id ? `var(--layer-${id})` : 'var(--ground)'}
+            stroke={g.id === id ? `var(--layer-${id})` : 'currentColor'}
+            strokeLinejoin='round'
+          />
+        ))
+        .reverse()}
+    </svg>
+  )
+}
+
+/** Title, description, what it uses on each layer, and links. */
+export function ProjectText({ project }: { project: ProjectData }) {
   const links = [
-    project.demoUrl && { href: project.demoUrl, label: 'Visit site ↗' },
-    project.appStoreUrl && { href: project.appStoreUrl, label: 'App Store ↗' },
+    project.demoUrl && { href: project.demoUrl, label: 'Visit site' },
+    project.appStoreUrl && { href: project.appStoreUrl, label: 'App Store' },
     project.githubUrl && { href: project.githubUrl, label: 'Source' },
   ].filter((l): l is { href: string; label: string } => Boolean(l))
 
   return (
-    <article
-      className={`flex shrink-0 basis-[86%] snap-center flex-col overflow-hidden rounded-3xl border bg-ground md:basis-auto ${
-        featured ? 'border-accent/30 md:col-span-2 md:grid md:grid-cols-2' : 'border-line'
-      }`}
-    >
-      <div className={`flex items-end bg-shot px-3 pt-3 ${featured ? 'md:px-8 md:pt-8' : 'md:px-6 md:pt-6'}`}>
-        <Image
-          src={project.image}
-          alt={`Screenshot of ${project.title}`}
-          width={1280}
-          height={800}
-          sizes={featured ? '(min-width: 48rem) 600px, 86vw' : '(min-width: 48rem) 580px, 86vw'}
-          className='block aspect-[16/10] w-full rounded-t-[10px] object-cover object-top'
-        />
-      </div>
-      <div className={`flex flex-1 flex-col gap-2.5 p-5 ${featured ? 'md:gap-4 md:p-11' : 'md:gap-3.5 md:p-8'}`}>
-        <p className='flex flex-wrap gap-2'>
-          {featured && <span className='tag border-accent bg-accent font-medium text-ground'>Featured</span>}
-          {project.status === 'Live' ? (
-            <span className='tag border-accent-line text-accent'>● Live</span>
-          ) : (
-            <span className='tag text-body'>Local</span>
-          )}
-          <span className='tag text-body'>{project.kind}</span>
-        </p>
-        <h3
-          className={`font-display font-semibold text-ink ${
-            featured
-              ? 'text-[clamp(26px,3.4vw,40px)] leading-[1.05] tracking-[-0.03em]'
-              : 'text-2xl leading-[1.12] tracking-[-0.025em]'
-          }`}
-        >
-          {project.title}
-        </h3>
-        <p className='clamp-3 text-base text-soft'>{project.description}</p>
-        <p className='font-mono text-xs text-mute'>{project.tech.join(' · ')}</p>
-        <div className='mt-auto flex flex-wrap gap-x-6 gap-y-1 pt-2 text-[15px] font-semibold'>
-          {links.map((l, i) => (
-            <a
-              key={l.href}
-              href={l.href}
-              target='_blank'
-              rel='noopener noreferrer'
-              className={`link inline-flex min-h-11 items-center ${
-                i === 0 ? 'text-accent hover:text-accent-bright' : 'text-body hover:text-ink'
-              }`}
-            >
-              {l.label}
-            </a>
-          ))}
-        </div>
+    <>
+      <h3 className='title text-balance'>{project.title}</h3>
+      <p className='mt-2 text-mute'>
+        {project.kind}, {project.status === 'Live' ? 'live now' : 'runs locally'}
+      </p>
+      <p className='mt-5 max-w-[46ch] text-soft'>{project.description}</p>
+      <dl className='mt-6 space-y-2.5 text-[15px]'>
+        {skillGroups.map(({ id, title }) => {
+          const used = project.layers[id]
+          return (
+            used && (
+              <div key={id} className='flex items-center gap-3.5'>
+                <dt>
+                  <LayerMark id={id} />
+                  <span className='sr-only'>{title}</span>
+                </dt>
+                <dd className='text-ink'>{used.join(', ')}</dd>
+              </div>
+            )
+          )
+        })}
+      </dl>
+      <p className='mt-6 flex flex-wrap gap-x-7'>
+        {links.map((l) => (
+          <a key={l.href} href={l.href} target='_blank' rel='noopener noreferrer' className='text-link'>
+            {l.label}
+            <span className='sr-only'> for {project.title}</span>
+          </a>
+        ))}
+      </p>
+    </>
+  )
+}
+
+export function Project({ project }: { project: ProjectData }) {
+  return (
+    <article className='split py-12 lg:py-20'>
+      <Image
+        src={project.image}
+        alt={`Screenshot of ${project.title}`}
+        width={1280}
+        height={800}
+        sizes='(min-width: 64rem) 56vw, 100vw'
+        className='block h-auto w-full lg:order-2'
+      />
+      <div>
+        <ProjectText project={project} />
       </div>
     </article>
   )
