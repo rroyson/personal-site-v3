@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowRightIcon, ErrorIcon } from './icons'
+import { ErrorIcon } from './icons'
 
 interface FormData {
   name: string
@@ -65,10 +65,10 @@ export function ContactForm() {
     <form
       onSubmit={handleSubmit}
       aria-label='Contact form'
-      className='overflow-hidden rounded-[20px] border border-line bg-surface'
+      className='border border-line bg-white/5'
     >
       <div className='grid grid-cols-1 border-b border-line sm:grid-cols-2'>
-        <label className='field flex cursor-text flex-col gap-0.5 px-5 pt-3.5 pb-2.5 text-xs font-medium tracking-[0.02em] text-mute'>
+        <label className='field flex cursor-text flex-col gap-0.5 px-5 pt-3.5 pb-2.5 text-sm font-medium text-mute'>
           Name
           <input
             type='text'
@@ -79,10 +79,10 @@ export function ContactForm() {
             value={formData.name}
             onChange={handleChange}
             placeholder='Your name'
-            className='min-h-7 w-full bg-transparent py-1 text-base font-normal tracking-normal text-ink'
+            className='min-h-7 w-full bg-transparent py-1 text-base font-normal text-ink'
           />
         </label>
-        <label className='field flex cursor-text flex-col gap-0.5 border-t border-line px-5 pt-3.5 pb-2.5 text-xs font-medium tracking-[0.02em] text-mute sm:border-t-0 sm:border-l'>
+        <label className='field flex cursor-text flex-col gap-0.5 border-t border-line px-5 pt-3.5 pb-2.5 text-sm font-medium text-mute sm:border-t-0 sm:border-l'>
           Email
           <input
             type='email'
@@ -96,11 +96,11 @@ export function ContactForm() {
             value={formData.email}
             onChange={handleChange}
             placeholder='you@company.com'
-            className='min-h-7 w-full bg-transparent py-1 text-base font-normal tracking-normal text-ink'
+            className='min-h-7 w-full bg-transparent py-1 text-base font-normal text-ink'
           />
         </label>
       </div>
-      <label className='field flex cursor-text flex-col gap-0.5 px-5 py-3.5 text-xs font-medium tracking-[0.02em] text-mute'>
+      <label className='field flex cursor-text flex-col gap-0.5 px-5 py-3.5 text-sm font-medium text-mute'>
         Message
         <textarea
           name='message'
@@ -109,17 +109,17 @@ export function ContactForm() {
           value={formData.message}
           onChange={handleChange}
           placeholder='What are you hiring for, or building?'
-          className='grow-field min-h-24 w-full resize-none bg-transparent py-1 text-base leading-normal font-normal tracking-normal text-ink'
+          className='grow-field min-h-24 w-full resize-none bg-transparent py-1 text-base leading-normal font-normal text-ink'
         />
       </label>
 
       {status.message && (
         <p
           role={status.type === 'error' ? 'alert' : 'status'}
-          className='status mx-5 mb-3 flex items-center gap-3 rounded-lg bg-accent-tint px-4 py-3 text-sm font-medium text-ink'
+          className='status mx-5 mb-3 flex items-center gap-3 bg-white/8 px-4 py-3 text-sm font-medium text-ink'
         >
           {status.type === 'success' ? (
-            <span aria-hidden='true' className='h-2 w-2 rounded-full bg-accent' />
+            <span aria-hidden='true' className='h-2 w-2 bg-[var(--layer-cicd)]' />
           ) : (
             <ErrorIcon />
           )}
@@ -134,7 +134,6 @@ export function ContactForm() {
             <span aria-hidden={sending}>Send</span>
             <span aria-hidden={!sending}>Sending</span>
           </span>
-          <ArrowRightIcon />
         </button>
       </div>
     </form>
