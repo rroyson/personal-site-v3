@@ -4,7 +4,8 @@ import { Resend } from 'resend';
 export async function POST(request: NextRequest) {
   try {
     // Check if required environment variables are set
-    if (!process.env.RESEND_API_KEY) {
+    if (!process.env.RESEND_API_KEY || !process.env.TO_EMAIL) {
+      console.error('Contact form needs RESEND_API_KEY and TO_EMAIL');
       return NextResponse.json(
         { error: 'Contact form is not configured. Please try the social media links below.' },
         { status: 503 }
@@ -33,26 +34,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Send email using Resend
-    const data = await resend.emails.send({
+    // Plain text only, so visitor input is never interpreted as markup.
+    const { error } = await resend.emails.send({
       from: process.env.FROM_EMAIL || 'contact@roboyson.dev',
-      to: [process.env.TO_EMAIL || 'rob@example.com'],
+      to: [process.env.TO_EMAIL],
       subject: `New Contact Form Message from ${name}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #2563eb;">New Contact Form Submission</h2>
-          <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> ${email}</p>
-          </div>
-          <div style="background-color: #ffffff; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
-            <h3 style="color: #374151; margin-top: 0;">Message:</h3>
-            <p style="color: #6b7280; line-height: 1.6;">${message}</p>
-          </div>
-          <p style="color: #9ca3af; font-size: 14px; margin-top: 30px;">
-            This message was sent from your portfolio contact form.
-          </p>
-        </div>
-      `,
       text: `
 New Contact Form Submission
 
@@ -66,7 +52,16 @@ This message was sent from your portfolio contact form.
       `,
     });
 
-    return NextResponse.json({ success: true, data });
+    // Resend reports rejections in the result; it does not throw.
+    if (error) {
+      console.error('Resend rejected contact message:', error);
+      return NextResponse.json(
+        { error: 'That did not send. Try again, or reach me on LinkedIn.' },
+        { status: 502 }
+      );
+    }
+
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Contact form error:', error);
     return NextResponse.json(
