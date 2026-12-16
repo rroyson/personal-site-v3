@@ -1,51 +1,83 @@
 @import 'tailwindcss';
 
 @theme inline {
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-space-grotesk);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-sans: var(--font-mona-sans);
 
-  --color-ground: #0b0d11;
-  --color-surface: #12151b;
-  --color-shot: #1a1f28;
-  --color-ink: #eef1f5;
-  --color-soft: #cdd3dc;
-  --color-body: #b4bcc8;
-  --color-mute: #8892a0;
-  --color-accent: #4aa8ff;
-  --color-accent-bright: #7bc0ff;
-  --color-accent-line: rgba(74, 168, 255, 0.4);
-  --color-accent-tint: rgba(74, 168, 255, 0.06);
-  --color-line: rgba(238, 241, 245, 0.08);
-  --color-line-strong: rgba(238, 241, 245, 0.16);
-  --color-line-button: rgba(238, 241, 245, 0.22);
+  --color-ground: var(--ground);
+  --color-ink: #ffffff;
+  --color-soft: #d3d7ec;
+  --color-mute: #a3aacb;
+  --color-accent: var(--hue);
+  --color-line: rgba(255, 255, 255, 0.18);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Registered so the whole page can cross-fade as the scene moves between layers. */
+@property --ground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0b0f2b;
+}
+
+@property --hue {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+/* One hue per stack layer; the plates in stackScene.ts use the same family. */
+:root {
+  --layer-web: #ff8a57;
+  --layer-ai: #b9a6ff;
+  --layer-backend: #a9c8ff;
+  --layer-cicd: #9cebd0;
+
+  transition:
+    --ground 700ms ease,
+    --hue 700ms ease;
+}
+
+:root[data-layer='web'] {
+  --ground: #4a1a0a;
+  --hue: var(--layer-web);
+}
+
+:root[data-layer='ai'] {
+  --ground: #21105c;
+  --hue: var(--layer-ai);
+}
+
+:root[data-layer='backend'] {
+  --ground: #052263;
+  --hue: var(--layer-backend);
+}
+
+:root[data-layer='cicd'] {
+  --ground: #033a2b;
+  --hue: var(--layer-cicd);
 }
 
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
-  /* Anchored sections clear the sticky header. */
-  scroll-padding-top: 76px;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--color-ground);
-  color: var(--color-body);
+  color: var(--color-soft);
 }
 
 ::selection {
   background: var(--color-accent);
-  color: var(--color-ground);
+  color: #0b0f2b;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
 /* Keyboard users get a way past the header. */
@@ -55,9 +87,8 @@ body {
   left: 1rem;
   z-index: 50;
   padding: 0.5rem 0.75rem;
-  border-radius: 6px;
   background: var(--color-accent);
-  color: var(--color-ground);
+  color: #0b0f2b;
   font-size: 0.875rem;
   font-weight: 600;
   transform: translateY(-300%);
@@ -67,42 +98,112 @@ body {
   transform: none;
 }
 
-/* Section eyebrow: "01 — WORK". */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  color: var(--color-accent);
+/* Mona Sans carries the page on one variable width axis: expanded for headings, normal for text. */
+.wide,
+.display,
+.title {
+  font-stretch: 118%;
 }
 
-.heading {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(32px, 5vw, 60px);
-  line-height: 1.02;
+.display {
+  font-weight: 700;
+  font-size: clamp(34px, 4.2vw, 72px);
+  line-height: 1;
   letter-spacing: -0.035em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.title {
+  font-weight: 650;
+  font-size: clamp(26px, 2.7vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   color: var(--color-ink);
 }
 
-.tag {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.4;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 6px;
-  padding: 3px 9px;
+/* The canvas pins behind its section. On phones it holds the top of the screen
+   and text passes beneath it; on wide screens it fills the viewport. */
+.stage {
+  position: sticky;
+  top: 0;
+  height: 50svh;
+  background: var(--ground);
+  mask-image: linear-gradient(#000 88%, transparent);
 }
 
-.chip {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  border: 1px solid rgba(238, 241, 245, 0.14);
-  border-radius: 6px;
-  padding: 4px 10px;
+/* Keeps the name and nav legible over whatever scrolls beneath. */
+.masthead {
+  background: linear-gradient(var(--ground) 55%, transparent);
 }
 
-/* Buttons: pill, 52px tall, press scales down briefly. */
+/* Land on the first layer's centre, not the gap above it. */
+#skills {
+  scroll-margin-top: -15svh;
+}
+
+.stop {
+  display: flex;
+  align-items: flex-start;
+  min-height: 130svh;
+  padding-top: 72svh;
+}
+
+.stop-hero {
+  min-height: 100svh;
+  padding-top: 49svh;
+}
+
+.stop-work {
+  min-height: 100svh;
+  padding-top: 52svh;
+}
+
+/* Text beside picture. The first project and the rest share these columns. */
+.split {
+  display: grid;
+  gap: 28px;
+}
+
+@media (min-width: 64rem) {
+  .stage {
+    height: 100svh;
+    background: none;
+    mask-image: none;
+  }
+
+  .stop {
+    align-items: center;
+    min-height: 130svh;
+    padding-top: 0;
+  }
+
+  .stop-hero,
+  .stop-work {
+    min-height: 100svh;
+  }
+
+  .split {
+    grid-template-columns: 5fr 7fr;
+    gap: 72px;
+    align-items: center;
+  }
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-mute);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 150ms ease;
+}
+
+/* Buttons: square like the plates, 52px tall, press scales down briefly. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -110,7 +211,6 @@ body {
   gap: 10px;
   min-height: 52px;
   padding: 0 26px;
-  border-radius: 9999px;
   font-weight: 600;
   font-size: 16px;
   transition:
@@ -132,12 +232,7 @@ body {
 
 .btn-primary {
   background: var(--color-accent);
-  color: var(--color-ground);
-}
-
-.btn-ghost {
-  border: 1px solid var(--color-line-button);
-  color: var(--color-ink);
+  color: #0b0f2b;
 }
 
 /* Both labels share one cell so the button never changes width. */
@@ -158,33 +253,13 @@ body {
   transition: color 150ms ease;
 }
 
-/* Projects: a swipeable rail on phones, a grid from md up. */
-.rail {
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.rail::-webkit-scrollbar {
-  display: none;
-}
-
-/* On phones, long descriptions clamp so cards in the rail stay one height. */
-@media (max-width: 47.99rem) {
-  .clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-}
-
 /* Composer-style form fields: no boxes, the row tints while focused. */
 .field {
   transition: background-color 150ms ease;
 }
 
 .field:focus-within {
-  background: var(--color-accent-tint);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .field input,
@@ -194,7 +269,7 @@ body {
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #6f7988;
+  color: #99a1c4;
 }
 
 .grow-field {
@@ -214,17 +289,13 @@ body {
   }
 }
 
-.chev {
-  transition: transform 200ms var(--ease-out);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover:not(:disabled) {
-    background: var(--color-accent-bright);
+    background: color-mix(in srgb, var(--color-accent) 82%, #7d86b5);
   }
 
-  .btn-ghost:hover {
-    border-color: var(--color-ink);
+  .text-link:hover {
+    text-decoration-color: var(--color-ink);
   }
 }
 
@@ -238,7 +309,6 @@ body {
     transform: none;
   }
 
-  .chev,
   .status {
     transition: none;
   }

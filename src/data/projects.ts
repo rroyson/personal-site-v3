@@ -1,12 +1,13 @@
+import type { LayerId } from './skills'
+
 export interface Project {
   title: string
   description: string
-  tech: string[]
+  /** What it is built with, filed under the stack layer each piece belongs to. */
+  layers: Partial<Record<LayerId, string[]>>
   status: 'Live' | 'Local'
-  /** Short platform or area label shown as a tag, e.g. "Web + iOS". */
+  /** Short platform or area label, e.g. "Web and iOS". */
   kind: string
-  /** The one project shown full-width first. */
-  featured?: boolean
   /** Public source, when there is one. Closed-source products omit it. */
   githubUrl?: string
   demoUrl?: string
@@ -15,15 +16,15 @@ export interface Project {
   image: string
 }
 
+/** The first project is the one the stack scene assembles into. */
 export const projects: Project[] = [
   {
     title: 'Naba',
     description:
       'Gig and band management for working musicians. Google Calendar sync, crew availability, setlists, run of show, and a venue CRM, on the web and on iOS.',
-    tech: ['Next.js', 'TypeScript', 'Express', 'PostgreSQL', 'SwiftUI'],
+    layers: { web: ['Next.js', 'TypeScript', 'SwiftUI'], backend: ['Express', 'PostgreSQL'] },
     status: 'Live',
-    kind: 'Web + iOS',
-    featured: true,
+    kind: 'Web and iOS',
     demoUrl: 'https://nabaflow.io',
     appStoreUrl: 'https://apps.apple.com/us/app/nabaflow/id6761624940',
     image: '/projects/naba.jpg',
@@ -32,7 +33,7 @@ export const projects: Project[] = [
     title: 'AI Spotify Playlist Generator',
     description:
       'Builds a personalized Spotify playlist from a few words about your taste. OpenAI reads the prompt, the Spotify API assembles the tracks.',
-    tech: ['Next.js', 'Node.js', 'TypeScript', 'OpenAI', 'Spotify API'],
+    layers: { web: ['Next.js', 'TypeScript'], ai: ['OpenAI'], backend: ['Node.js', 'Spotify API'] },
     status: 'Live',
     kind: 'AI',
     githubUrl: 'https://github.com/rroyson/spotify-playlist-generator',
@@ -44,7 +45,7 @@ export const projects: Project[] = [
     title: 'The Charleston Wedding Band',
     description:
       'Marketing site for a working wedding band. Booking inquiries arrive by email through Resend, and the whole thing stays fast on a phone.',
-    tech: ['Next.js', 'Resend', 'TypeScript'],
+    layers: { web: ['Next.js', 'TypeScript'], backend: ['Resend'] },
     status: 'Live',
     kind: 'Web',
     githubUrl: 'https://github.com/rroyson/DTSMB-WEBSITE-V2',
